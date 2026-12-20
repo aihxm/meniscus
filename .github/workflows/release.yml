@@ -1,0 +1,55 @@
+name: Release
+
+# Runs only when a version tag such as v2.6.0 is pushed. It builds the package and attaches it to a draft release, which stays
+# invisible to the public until a maintainer publishes it by hand.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_VERSION: 1.100.1
+
+jobs:
+  package:
+    runs-on: windows-latest
+    permissions:
+      # Needed to create the draft release.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install $env:RUST_VERSION --profile minimal
+          rustup default $env:RUST_VERSION
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Package
+        id: package
+        run: |
+          .\scripts\package.ps1
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The tag $env:GITHUB_REF_NAME does not match version $version in Cargo.toml." }
+          "dir=dist\$version" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: meniscus-${{ github.ref_name }}
+          path: ${{ steps.package.outputs.dir }}
+          if-no-files-found: error
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIR: ${{ steps.package.outputs.dir }}
+        run: |
+          $files = Get-ChildItem $env:DIR -File | Where-Object Name -ne 'RELEASE_NOTES.md' | ForEach-Object FullName
+          gh release create $env:GITHUB_REF_NAME --draft --verify-tag --title "Meniscus $env:GITHUB_REF_NAME" --notes-file "$env:DIR\RELEASE_NOTES.md" @files

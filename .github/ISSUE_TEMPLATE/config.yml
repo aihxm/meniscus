@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help on Discord
+    url: https://discord.gg/dhN5KAsaSe
+    about: Questions, ideas and first help. Usually the quickest way.
+  - name: Security problem
+    url: https://discord.gg/dhN5KAsaSe
+    about: Please do not open a public issue. Read SECURITY.md and ask for a private channel.

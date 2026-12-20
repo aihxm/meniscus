@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Please look through the log before you attach it: it holds the names of your displays and programs.
+        If the taskbar is missing, `Meniscus.exe --restore` brings it back.
+  - type: input
+    id: version
+    attributes:
+      label: Meniscus version
+      description: Settings > About.
+      placeholder: "2.6.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Run `winver`.
+      placeholder: "Windows 11 Pro 24H2, build 26100"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card and driver
+      placeholder: "AMD Radeon RX 6650 XT, driver 25.12.1"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Control Centre
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Settings > About > Log file. The lines around the problem are enough.
+      render: text

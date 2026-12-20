@@ -1,0 +1,24 @@
+# Rules for dependencies, checked by `cargo deny check` in CI.
+
+[graph]
+targets = ["x86_64-pc-windows-msvc"]
+all-features = true
+
+[advisories]
+# Known vulnerabilities and unmaintained crates from the RustSec database fail the check.
+ignore = []
+
+[licenses]
+# Permissive licences only. Unicode-3.0 covers the tables in unicode-ident.
+allow = ["MIT", "Apache-2.0", "Zlib", "BSD-2-Clause", "ISC", "Unicode-3.0"]
+confidence-threshold = 0.9
+# Meniscus itself is not published to crates.io, so its own licence needs no check here.
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
